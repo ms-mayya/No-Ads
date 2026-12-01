@@ -94,3 +94,6 @@ rules:
   # https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges?view=o365-worldwide#microsoft-365-unified-domains
   # Dedicated to static (not customer generated) content hosted on CDNs.
   - DOMAIN-SUFFIX,static.microsoft,PROXY
+
+  # https://github.com/v2fly/domain-list-community/issues/3378
+  - DOMAIN-SUFFIX,safebrowsing.googleapis.com,PROXY
