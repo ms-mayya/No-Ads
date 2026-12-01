@@ -14,3 +14,4 @@ payload:
   - '+.learn.microsoft.com'
   - '+.teams.microsoft.com'
   - '+.static.microsoft'
+  - '+.safebrowsing.googleapis.com'
