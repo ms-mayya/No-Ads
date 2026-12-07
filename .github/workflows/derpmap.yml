@@ -86,16 +86,18 @@ jobs:
           PY
 
           mkdir -p sing-box
+          cp "$RUNNER_TEMP/derpmap.json" sing-box/derpmap.json
           sing-box rule-set compile \
-            --output sing-box/tailscale-derp.srs \
-            "$RUNNER_TEMP/tailscale-derp.json"
+            --output sing-box/derpmap.srs \
+            "$RUNNER_TEMP/derpmap.json"
 
       - name: Commit and push
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add sing-box/tailscale-derp.srs
+          git add sing-box/derpmap.json
+          git add sing-box/derpmap.srs
           if git diff --cached --quiet; then
             echo "no changes"
             exit 0
