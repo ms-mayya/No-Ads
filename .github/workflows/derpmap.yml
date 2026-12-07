@@ -1,1 +1,104 @@
+name: Generate Tailscale DERP SRS
 
+on:
+  schedule:
+    - cron: "0 20 * * *" # daily 04:00 UTC+8
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-branch-push
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout release branch
+        uses: actions/checkout@v7
+        with:
+          ref: release
+          fetch-depth: 1
+
+      - name: Install sing-box
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh api repos/SagerNet/sing-box/releases/latest --jq .tag_name)
+          gh release download "$tag" --repo SagerNet/sing-box \
+            --pattern 'sing-box-*-linux-amd64.tar.gz'
+          tar -xzf sing-box-*-linux-amd64.tar.gz
+          sudo install -m 755 sing-box-*-linux-amd64/sing-box /usr/local/bin/sing-box
+          rm -rf sing-box-*-linux-amd64*
+          sing-box version
+
+      - name: Fetch and compile DERP IP rule set
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            https://controlplane.tailscale.com/derpmap/default \
+            --output "$RUNNER_TEMP/derpmap.json"
+
+          python3 - "$RUNNER_TEMP/derpmap.json" "$RUNNER_TEMP/tailscale-derp.json" <<'PY'
+          import ipaddress
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as source:
+              derp_map = json.load(source)
+
+          regions = derp_map.get("Regions")
+          if not isinstance(regions, dict):
+              raise SystemExit("DERP map has no Regions object")
+
+          addresses = set()
+          for region in regions.values():
+              if not isinstance(region, dict):
+                  continue
+              nodes = region.get("Nodes", [])
+              if not isinstance(nodes, list):
+                  raise SystemExit("DERP region has invalid Nodes list")
+              for node in nodes:
+                  if not isinstance(node, dict):
+                      continue
+                  for field in ("IPv4", "IPv6"):
+                      value = node.get(field)
+                      if value:
+                          address = ipaddress.ip_address(value)
+                          addresses.add(f"{address}/{address.max_prefixlen}")
+
+          if not addresses:
+              raise SystemExit("DERP map contained no IP addresses")
+
+          output = {
+              "version": 1,
+              "rules": [{"ip_cidr": sorted(addresses)}],
+          }
+          with open(sys.argv[2], "w", encoding="utf-8") as target:
+              json.dump(output, target, indent=2)
+              target.write("\n")
+
+          print(f"Extracted {len(addresses)} unique DERP IP addresses")
+          PY
+
+          mkdir -p sing-box
+          sing-box rule-set compile \
+            --output sing-box/tailscale-derp.srs \
+            "$RUNNER_TEMP/tailscale-derp.json"
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sing-box/tailscale-derp.srs
+          if git diff --cached --quiet; then
+            echo "no changes"
+            exit 0
+          fi
+          git commit -m "chore: update Tailscale DERP SRS $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git push origin release
