@@ -12,6 +12,7 @@ payload:
   - '+.bing.com'
   - '+.support.microsoft.com'
   - '+.learn.microsoft.com'
+  - '+.download.visualstudio.microsoft.com'
   - '+.teams.microsoft.com'
   - '+.static.microsoft'
   - '+.safebrowsing.googleapis.com'

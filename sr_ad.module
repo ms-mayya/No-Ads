@@ -52,6 +52,7 @@ DOMAIN-SUFFIX,apps.developermedia.com,PROXY
 DOMAIN-SUFFIX,bing.com,PROXY
 DOMAIN-SUFFIX,support.microsoft.com,PROXY
 DOMAIN-SUFFIX,learn.microsoft.com,PROXY
+DOMAIN-SUFFIX,download.visualstudio.microsoft.com,PROXY
 IP-CIDR,52.112.0.0/14,PROXY
 IP-CIDR,52.122.0.0/15,PROXY
 DOMAIN-SUFFIX,teams.microsoft.com,PROXY

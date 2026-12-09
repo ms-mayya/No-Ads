@@ -44,6 +44,7 @@
   - DOMAIN-SUFFIX,bing.com,PROXY
   - DOMAIN-SUFFIX,support.microsoft.com,PROXY
   - DOMAIN-SUFFIX,learn.microsoft.com,PROXY
+  - DOMAIN-SUFFIX,download.visualstudio.microsoft.com,PROXY
   - DOMAIN-SUFFIX,teams.microsoft.com,PROXY
   - DOMAIN-SUFFIX,static.microsoft,PROXY
   - DOMAIN-SUFFIX,safebrowsing.googleapis.com,PROXY
