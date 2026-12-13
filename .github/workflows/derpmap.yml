@@ -36,7 +36,7 @@ jobs:
           rm -rf sing-box-*-linux-amd64*
           sing-box version
 
-      - name: Fetch and compile DERP IP rule set
+      - name: Fetch and compile DERP IP and domain rule set
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location \
@@ -56,6 +56,7 @@ jobs:
               raise SystemExit("DERP map has no Regions object")
 
           addresses = set()
+          domains = set()
           for region in regions.values():
               if not isinstance(region, dict):
                   continue
@@ -65,6 +66,9 @@ jobs:
               for node in nodes:
                   if not isinstance(node, dict):
                       continue
+                  hostname = node.get("HostName")
+                  if isinstance(hostname, str) and hostname.strip():
+                      domains.add(hostname.strip().rstrip(".").lower())
                   for field in ("IPv4", "IPv6"):
                       value = node.get(field)
                       if value:
@@ -74,15 +78,18 @@ jobs:
           if not addresses:
               raise SystemExit("DERP map contained no IP addresses")
 
+          rule = {"ip_cidr": sorted(addresses)}
+          if domains:
+              rule["domain"] = sorted(domains)
           output = {
               "version": 1,
-              "rules": [{"ip_cidr": sorted(addresses)}],
+              "rules": [rule],
           }
           with open(sys.argv[2], "w", encoding="utf-8") as target:
               json.dump(output, target, indent=2)
               target.write("\n")
 
-          print(f"Extracted {len(addresses)} unique DERP IP addresses")
+          print(f"Extracted {len(addresses)} unique DERP IP addresses and {len(domains)} hostnames")
           PY
 
           mkdir -p sing-box
