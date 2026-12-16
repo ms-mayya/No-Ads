@@ -13,6 +13,7 @@ payload:
   - '+.support.microsoft.com'
   - '+.learn.microsoft.com'
   - '+.download.visualstudio.microsoft.com'
+  - '+.download.prss.microsoft.com'
   - '+.teams.microsoft.com'
   - '+.static.microsoft'
   - '+.safebrowsing.googleapis.com'
